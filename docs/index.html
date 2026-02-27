@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="PLC Code Generator — AI-powered IEC 61131-3 Structured Text generator for Siemens and ABB PLCs. Built with React, .NET 8, and Monaco Editor." />
+    <meta property="og:title" content="PLC Code Generator" />
+    <meta property="og:description"
+        content="Transform natural language into validated PLC code for Siemens TIA Portal & ABB Automation Builder." />
+    <meta property="og:url" content="https://sspezado.github.io/plc-code-generator" />
+    <title>PLC Code Generator | AI-Powered IEC 61131-3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #080c18;
+            --surface: #0f1724;
+            --card: #141e30;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --success: #10b981;
+            --text: #e8f0fe;
+            --muted: #6b7280;
+            --siemens: #009999;
+            --abb: #cc0000;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0, 212, 255, 0.09), transparent),
+                radial-gradient(ellipse 50% 30% at 90% 90%, rgba(124, 58, 237, 0.07), transparent);
+        }
+
+        /* NAV */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            height: 64px;
+            background: rgba(8, 12, 24, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .nav-logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-cta {
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 7px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .nav-cta:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 7rem 2rem 5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            color: var(--accent);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1.75rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #94a3b8;
+            max-width: 620px;
+            margin: 0 auto 2.5rem;
+            font-weight: 400;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero-primary {
+            background: linear-gradient(135deg, var(--accent), #0099cc);
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 45px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-hero-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-hero-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        /* STATS */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            padding: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin: 0 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* WORKFLOW */
+        .section {
+            padding: 6rem 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 3.5rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .step {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .step:hover {
+            border-color: rgba(0, 212, 255, 0.25);
+            transform: translateY(-4px);
+        }
+
+        .step-num {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .step-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .step h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            font-size: 0.875rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* CODE PREVIEW */
+        .code-section {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 4rem auto;
+            max-width: 900px;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red {
+            background: #ff5f57;
+        }
+
+        .dot-yellow {
+            background: #febc2e;
+        }
+
+        .dot-green {
+            background: #28c840;
+        }
+
+        .code-lang {
+            font-size: 0.72rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+            font-weight: 600;
+            background: rgba(0, 212, 255, 0.1);
+            padding: 3px 10px;
+            border-radius: 4px;
+        }
+
+        .code-body {
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        pre {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        .kw {
+            color: #00d4ff;
+            font-weight: 700;
+        }
+
+        .type {
+            color: #fbbf24;
+        }
+
+        .cmt {
+            color: #4a5568;
+            font-style: italic;
+        }
+
+        .str {
+            color: #a0c4ff;
+        }
+
+        .num {
+            color: #fb923c;
+        }
+
+        /* FEATURES GRID */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .feature {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            transition: border-color 0.25s;
+        }
+
+        .feature:hover {
+            border-color: rgba(124, 58, 237, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .feature h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* VENDORS */
+        .vendors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .vendor-card {
+            border-radius: 14px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid;
+        }
+
+        .vendor-siemens {
+            background: rgba(0, 153, 153, 0.08);
+            border-color: rgba(0, 153, 153, 0.25);
+        }
+
+        .vendor-abb {
+            background: rgba(204, 0, 0, 0.07);
+            border-color: rgba(204, 0, 0, 0.2);
+        }
+
+        .vendor-logo {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .vendor-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .vendor-card p {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .vendor-tag {
+            display: inline-block;
+            margin-top: 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .tag-siemens {
+            background: rgba(0, 153, 153, 0.2);
+            color: #00cccc;
+        }
+
+        .tag-abb {
+            background: rgba(204, 0, 0, 0.15);
+            color: #ff6666;
+        }
+
+        /* TECH STACK PILLS */
+        .tech-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+
+        .pill {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .pill:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        /* CTA */
+        .cta-section {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(124, 58, 237, 0.05));
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cta-section h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            .vendors {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .stats {
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-logo">
+            <div class="nav-logo-icon">⚙️</div>
+            PLC Code Generator
+        </div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#vendors">Vendors</a>
+            <a href="https://github.com/SSpezado/plc-code-generator">GitHub</a>
+        </div>
+        <a href="https://github.com/SSpezado/plc-code-generator" class="nav-cta">View on GitHub →</a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge">⚡ IEC 61131-3 · Structured Text · AI-Powered</div>
+        <h1>Generate PLC Code<br />from <span>Natural Language</span></h1>
+        <p>Describe your control logic in plain language and get production-ready Structured Text code for Siemens TIA
+            Portal or ABB Automation Builder in seconds.</p>
+        <div class="hero-actions">
+            <a href="https://github.com/SSpezado/plc-code-generator" class="btn-hero-primary">🚀 Get Started on
+                GitHub</a>
+            <a href="#workflow" class="btn-hero-secondary">See how it works ↓</a>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value">6</div>
+            <div class="stat-label">Control Patterns</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">2</div>
+            <div class="stat-label">PLC Vendors</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">4</div>
+            <div class="stat-label">Lint Rules</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">.NET 8</div>
+            <div class="stat-label">Backend</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">IEC 61131-3</div>
+            <div class="stat-label">Standard</div>
+        </div>
+    </div>
+
+    <!-- Code Preview -->
+    <div style="max-width:900px;margin:4rem auto;padding:0 2rem;">
+        <div class="code-section">
+            <div class="code-header">
+                <div class="code-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                </div>
+                <span style="font-size:0.8rem;color:#4a5568;">AI Generated — from: "Create a conveyor belt with
+                    emergency stop"</span>
+                <span class="code-lang">IEC 61131-3 ST</span>
+            </div>
+            <div class="code-body">
+                <pre><span class="kw">FUNCTION_BLOCK</span> FB_ConveyorControl
+<span class="kw">VAR_INPUT</span>
+    StartCmd      : <span class="type">BOOL</span>;
+    StopCmd       : <span class="type">BOOL</span>;
+    EmergencyStop : <span class="type">BOOL</span>;
+    SensorStart   : <span class="type">BOOL</span>;
+<span class="kw">END_VAR</span>
+<span class="kw">VAR_OUTPUT</span>
+    ConveyorRunning : <span class="type">BOOL</span>;
+    Fault           : <span class="type">BOOL</span>;
+<span class="kw">END_VAR</span>
+<span class="kw">VAR</span>
+    RunLatch    : <span class="type">BOOL</span>;
+    DelayTimer  : TON;
+<span class="kw">END_VAR</span>
+
+<span class="cmt">(* Conveyor belt control logic *)</span>
+<span class="kw">IF</span> EmergencyStop <span class="kw">THEN</span>
+    RunLatch := <span class="kw">FALSE</span>;
+    Fault := <span class="kw">TRUE</span>;
+<span class="kw">ELSIF</span> StartCmd <span class="kw">AND NOT</span> StopCmd <span class="kw">THEN</span>
+    RunLatch := <span class="kw">TRUE</span>;
+    Fault := <span class="kw">FALSE</span>;
+<span class="kw">ELSIF</span> StopCmd <span class="kw">THEN</span>
+    RunLatch := <span class="kw">FALSE</span>;
+<span class="kw">END_IF</span>;
+
+ConveyorRunning := RunLatch;
+DelayTimer(<span class="kw">IN</span> := ConveyorRunning, PT := <span class="num">T#500MS</span>);
+
+<span class="kw">END_FUNCTION_BLOCK</span></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Section -->
+    <section class="section" id="workflow">
+        <div class="section-label">How It Works</div>
+        <h2 class="section-title">From prompt to PLC in 4 steps</h2>
+        <p class="section-sub">The full workflow from natural language to importable XML in under a minute.</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">STEP 01</div>
+                <div class="step-icon">📝</div>
+                <h3>Describe Your Logic</h3>
+                <p>Type what your control block should do in plain language — no code needed.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">STEP 02</div>
+                <div class="step-icon">⚡</div>
+                <h3>Generate ST Code</h3>
+                <p>The AI engine maps your description to IEC 61131-3 patterns and generates a complete Function Block.
+                </p>
+            </div>
+            <div class="step">
+                <div class="step-num">STEP 03</div>
+                <div class="step-icon">🔍</div>
+                <h3>Lint & Validate</h3>
+                <p>The static linter checks for syntax errors, type mismatches, and unclosed blocks before export.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">STEP 04</div>
+                <div class="step-icon">📦</div>
+                <h3>Export & Import</h3>
+                <p>Download a vendor-specific XML file ready for direct import into TIA Portal or Automation Builder.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+        <div class="section-label">Capabilities</div>
+        <h2 class="section-title">Everything an automation engineer needs</h2>
+        <p class="section-sub">Built for real industrial workflows, not demos.</p>
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🤖</div>
+                <div>
+                    <h3>Natural Language Generation</h3>
+                    <p>Describe timers, counters, conveyors, motors, alarms, and PID controllers in any language.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎨</div>
+                <div>
+                    <h3>Monaco Code Editor</h3>
+                    <p>VS Code-powered editor with IEC 61131-3 syntax highlighting, autocomplete, and folding.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">✅</div>
+                <div>
+                    <h3>Static Analysis Linter</h3>
+                    <p>4-rule engine: missing semicolons, unclosed blocks, undeclared variables, type mismatches.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔄</div>
+                <div>
+                    <h3>Version History</h3>
+                    <p>Every saved edit creates a versioned snapshot with author notes for full traceability.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🖥️</div>
+                <div>
+                    <h3>Hardware Templates</h3>
+                    <p>Siemens S7-1500 and ABB AC500 pre-configured I/O templates ready to use.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🗂️</div>
+                <div>
+                    <h3>Project Management</h3>
+                    <p>Organize multiple Function Blocks per project with a clean sidebar workspace.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vendor Support -->
+    <section class="section" id="vendors">
+        <div class="section-label">Export Formats</div>
+        <h2 class="section-title">Multi-vendor support</h2>
+        <p class="section-sub">Export once, import anywhere.</p>
+        <div class="vendors">
+            <div class="vendor-card vendor-siemens">
+                <div class="vendor-logo">⚙️</div>
+                <h3>Siemens</h3>
+                <p>TIA Portal Openness XML compatible with TIA Portal V16+ for S7-300, S7-1200, S7-1500.</p>
+                <span class="vendor-tag tag-siemens">SCL / TIA Openness XML</span>
+            </div>
+            <div class="vendor-card vendor-abb">
+                <div class="vendor-logo">🔴</div>
+                <h3>ABB / Codesys</h3>
+                <p>PLCopen XML TC6_0201 compatible with ABB Automation Builder and any Codesys 3.5+ environment.</p>
+                <span class="vendor-tag tag-abb">PLCopen XML TC6_0201</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="section">
+        <div class="section-label">Technology</div>
+        <h2 class="section-title">Built on a robust stack</h2>
+        <p class="section-sub">Production-grade technologies you already know.</p>
+        <div class="tech-pills">
+            <span class="pill">.NET 8 ASP.NET Core</span>
+            <span class="pill">React 18</span>
+            <span class="pill">Monaco Editor</span>
+            <span class="pill">Entity Framework Core 8</span>
+            <span class="pill">PostgreSQL 16</span>
+            <span class="pill">Vite 7</span>
+            <span class="pill">Docker Compose</span>
+            <span class="pill">Swagger / OpenAPI</span>
+            <span class="pill">EF Core InMemory</span>
+            <span class="pill">Axios</span>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Ready to generate your first PLC block?</h2>
+        <p>Clone the repo, run two commands, and start generating IEC 61131-3 code in minutes.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <a href="https://github.com/SSpezado/plc-code-generator" class="btn-hero-primary">⭐ Star on GitHub</a>
+            <a href="https://github.com/SSpezado/plc-code-generator#quick-start" class="btn-hero-secondary">📖 Read the
+                Docs</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Built by <a href="https://github.com/SSpezado">SSpezado</a> · IEC 61131-3 PLC Code Generator · MIT License
+        </p>
+        <p style="margin-top:6px;font-size:0.75rem;">Stack: .NET 8 · React 18 · Monaco Editor · PostgreSQL · IEC 61131-3
+        </p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: plc-generator-db
+    environment:
+      POSTGRES_USER: plc_user
+      POSTGRES_PASSWORD: plc_password
+      POSTGRES_DB: plc_generator
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

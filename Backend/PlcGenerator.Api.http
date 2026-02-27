@@ -1,0 +1,6 @@
+@PlcGenerator.Api_HostAddress = http://localhost:5186
+
+GET {{PlcGenerator.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

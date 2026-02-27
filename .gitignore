@@ -1,0 +1,41 @@
+# .NET Build output
+Backend/bin/
+Backend/obj/
+Backend/.dotnet/
+Backend/dotnet-install.ps1
+Backend/.config/
+
+# EF Core InMemory development flag
+*.db
+*.db-shm
+*.db-wal
+
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.vite/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+appsettings.Development.json
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker volumes
+postgres_data/
